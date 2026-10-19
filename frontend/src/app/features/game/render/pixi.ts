@@ -254,7 +254,6 @@ export class PixiApp {
 	}
 
 	destroy(): void {
-		console.log("PIXI DESTROYED");
 		if (this.destroyed) return ;
 		this.destroyed = true;
 		this.app.destroy(true, { children: true });
