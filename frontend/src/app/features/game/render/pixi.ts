@@ -13,6 +13,28 @@ export interface InputSink {
 	send(msg: ClientMessage): void;
 }
 
+/* 
+Put in game console to test:
+	const game = ng.getComponent(document.querySelector('app-game'));
+	game.app.snapshot({
+	type: 'snapshot', roomId: 'abcdefghij', you: '1', tick: 0,
+	arena: { width: 800, height: 800 },
+	players: {
+		'1': { name: 'You',   color: '#f08409' },
+		'2': { name: 'Enemy', color: '#3b82f6' },
+	},
+	cells: {
+		'1': { owner: '1', pos: { x: 100, y: 100 }, radius: 25 },
+		'2': { owner: '2', pos: { x: 500, y: 500 }, radius: 40 },
+	},
+	food: {
+		f1: { pos: { x: 250, y: 150 }, radius: 5 },
+		f2: { pos: { x: 300, y: 200 }, radius: 5 },
+		f3: { pos: { x: 350, y: 250 }, radius: 5 },
+	},
+	});
+*/
+
 export class PixiApp {
 	private destroyed = false;
 	readonly app = new Application();
