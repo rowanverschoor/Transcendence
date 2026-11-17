@@ -9,7 +9,8 @@ export type GameConfig = ArenaConfig & {
   readonly foodRadius: number;
   readonly playerRadius: number;
   readonly nFoodChunks: number;
-  readonly maxVelocity: number;
+  readonly baseSpeed: number;
+  readonly rampDistance: number;
 };
 
 // Injection token: string keys stay stable across the module boundary.
@@ -30,6 +31,7 @@ export const gameConfigProvider: Provider = {
     foodRadius: config.getOrThrow("FOOD_RADIUS"),
     playerRadius: config.getOrThrow("PLAYER_RADIUS"),
     nFoodChunks: config.getOrThrow("N_FOOD_CHUNKS"),
-    maxVelocity: config.getOrThrow("MAX_VELOCITY"),
+    baseSpeed: config.getOrThrow("BASE_SPEED"),
+    rampDistance: config.getOrThrow("RAMP_DISTANCE"),
   }),
 };
