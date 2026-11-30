@@ -1,5 +1,6 @@
 import { Application, Point, Graphics, Container } from 'pixi.js';
-import { CellId, CellState, Coord, GameUpdate, PlayerId, PlayerMeta, FoodId, Food, GameSnapshot, ClientMessage, SequencedFactoryFactory, PlayerInput } from "@transcendence/shared/protocol";
+import { CellId, CellState, Coord, GameUpdate, PlayerId, PlayerMeta, FoodId, Food, GameSnapshot, ClientMessage, SequencedFactoryFactory, PlayerInput, ArenaConfig } from "@transcendence/shared/protocol";
+import { moveCell } from "@transcendence/shared/game";
 import 'pixi.js/math-extras';
 
 function cssColor(name: string): string {
@@ -24,6 +25,7 @@ export class PixiApp {
 	private sink!: InputSink;
 	private sinceLastSend = 0;
 	private makeInput = SequencedFactoryFactory(0, PlayerInput);
+	private arena?: ArenaConfig;
 	private pendingSplit : boolean = false;
 	private pendingEject : boolean = false;
 
@@ -87,15 +89,15 @@ export class PixiApp {
 		const { app } = this;
 		app.ticker.add((time) => {
 			if (this.destroyed) return;
+			const arena = this.arena;
+			if (arena === undefined) return; // no snapshot yet: nothing to draw or send
 			const mousePos = app.renderer.events.pointer.global;
 
 			this.sinceLastSend += time.deltaMS;
-			// TEMP?: In the PR19 draft ClientMessage takes cells changed instead of mousepos, adjustments have been made for the next PR
-			// following if statement has been moved to the bottom of the ticker so I can collect all changed cell and send them over
 			if (this.sinceLastSend >= 50) {
 				this.sinceLastSend -= 50;
 				this.sink.send(this.makeInput({
-					mousepos: { x: mousePos.x, y: mousePos.y },
+					mouse: { x: mousePos.x, y: mousePos.y },
 					split: this.pendingSplit,
 					eject: this.pendingEject,
 				}));
@@ -106,12 +108,11 @@ export class PixiApp {
 			{
 				if (cell.owner === this.id)
 				{
-					let cellWorldPos = CoordToPoint(cell.pos);
-					const distToMouse = mousePos.subtract(cellWorldPos);
-					let t = Math.min(distToMouse.magnitude() / 100, 1) ** 2;
-					const sizeFactor = 1 / Math.pow(cell.radius / 25, 0.45);
-					const vel = distToMouse.normalize().multiplyScalar(t * time.deltaTime * 5 * sizeFactor);
-					cellWorldPos = cellWorldPos.add(vel);
+					let cellWorldPos = CoordToPoint(moveCell(
+						cell.pos, cell.radius, { x: mousePos.x, y: mousePos.y },
+						arena.baseSpeed, arena.rampDistance,
+						time.deltaMS / 1000,
+					));
 					// The following collision should eventually only work on friendly cells // they might still need some distortion
 					// Upon collision enemy cells should either be eaten by the backend or a distortion should happen if neither is large enought ot eat the other
 					for (const [otherId, otherCell] of Object.entries(this.cells)) {
@@ -183,6 +184,8 @@ export class PixiApp {
 	}
 
 		this.id = snap.you;
+		this.arena = snap.arena;
+		this.makeInput = SequencedFactoryFactory(snap.seq, PlayerInput);
 		this.cells = structuredClone(snap.cells);
 		this.players = snap.players;
 		this.food = structuredClone(snap.food);
