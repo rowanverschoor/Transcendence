@@ -43,6 +43,12 @@
 	gap: 1rem;
 }
 
+app-friends-panel {
+	position: absolute;
+	left: calc(100% + 0.5rem);
+	bottom: 0;
+}
+
 main {
 	flex: 1;
 	min-height: 0;

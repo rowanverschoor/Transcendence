@@ -1,0 +1,9 @@
+@use "../../../../mixins" as *;
+
+:host {
+	@include panel(1rem 1.25rem);
+	display: block;
+	width: 15rem;
+	max-height: 60dvh;
+	overflow: auto;
+}
