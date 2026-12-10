@@ -43,7 +43,7 @@ export class Game implements AfterViewInit, OnDestroy {
 	private handleMessage(sm: ServerMessage): void {
 		switch (sm.type) {
 			case "announcement":
-				console.log(sm);
+				// console.log(sm);
 				break;
 			case "update":
 				this.app?.update(sm);

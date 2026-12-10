@@ -34,6 +34,57 @@ Put in game console to test:
 	});
 */
 
+/* const game = ng.getComponent(document.querySelector('app-game'));
+	game.app.snapshot({
+	type: 'snapshot', roomId: 'abcdefghij', you: '1', tick: 0,
+	arena: { width: 800, height: 800 },
+	players: {
+		'1': { name: 'You',   color: '#f08409' },
+		'2': { name: 'Enemy', color: '#3b82f6' },
+	},
+	cells: {
+		'1': { owner: '1', pos: { x: 100, y: 100 }, radius: 25 },
+		'2': { owner: '1', pos: { x: 126, y: 100 }, radius: 25 },
+		'3': { owner: '1', pos: { x: 152, y: 100 }, radius: 25 },
+		'4': { owner: '2', pos: { x: 500, y: 500 }, radius: 40 },
+	},
+	food: {
+		f1: { pos: { x: 250, y: 150 }, radius: 5 },
+		f2: { pos: { x: 300, y: 200 }, radius: 5 },
+		f3: { pos: { x: 350, y: 250 }, radius: 5 },
+	},
+	});
+	*/
+
+/* const game = ng.getComponent(document.querySelector('app-game'));
+	game.app.snapshot({
+	type: 'snapshot', roomId: 'abcdefghij', you: '1', tick: 0,
+	arena: { width: 800, height: 800 },
+	players: {
+		'1': { name: 'You',   color: '#f08409' },
+		'2': { name: 'Enemy', color: '#3b82f6' },
+	},
+	cells: {
+		'1': { owner: '1', pos: { x: 100, y: 100 }, radius: 25 },
+		'2': { owner: '2', pos: { x: 500, y: 500 }, radius: 40 },
+		'3': { owner: '1', pos: { x: 126, y: 100 }, radius: 25 },
+		'4': { owner: '1', pos: { x: 152, y: 100 }, radius: 25 },
+		'5': { owner: '1', pos: { x: 178, y: 100 }, radius: 25 },
+		'6': { owner: '1', pos: { x: 204, y: 100 }, radius: 25 },
+		'7': { owner: '1', pos: { x: 126, y: 126 }, radius: 25 },
+		'8': { owner: '1', pos: { x: 152, y: 126 }, radius: 25 },
+		'9': { owner: '1', pos: { x: 178, y: 126 }, radius: 25 },
+		'10': { owner: '1', pos: { x: 204, y: 126 }, radius: 25 },
+		'11': { owner: '1', pos: { x: 270, y: 270 }, radius: 25 },
+	},
+	food: {
+		f1: { pos: { x: 250, y: 150 }, radius: 5 },
+		f2: { pos: { x: 300, y: 200 }, radius: 5 },
+		f3: { pos: { x: 350, y: 250 }, radius: 5 },
+	},
+	});
+	*/
+
 export class PixiApp {
 	private destroyed = false;
 	readonly app = new Application();
@@ -119,7 +170,7 @@ export class PixiApp {
 	}
 
 	private updateCell(cell: Graphics, radius: number, id: CellId) {
-		const segments = 360;
+		const segments = 36;
 		let points : Point[] = [];
 
 		cell.clear();
@@ -130,7 +181,7 @@ export class PixiApp {
 			const dirY = -Math.cos(angle);
 
 			let hitDist = radius;
-			for (let d = 1; d <= radius; d += 1) {
+			for (let d = radius * 0.9; d <= radius; d += 1) {
 				const pos = new Point(
 					cell.position.x + dirX * d,
 					cell.position.y + dirY * d,
@@ -141,8 +192,9 @@ export class PixiApp {
 					break;
 				}
 				else if (type === "cell") {
-					console.log(radius - ((radius - d) / 2))
-					hitDist = Math.min(radius - ((radius - d) / 2), radius);
+					// console.log(radius - ((radius - d) / 2))
+					hitDist = Math.min(d + ((radius - d) / 2), radius);
+					hitDist = Math.max(hitDist, 0.9 * radius);
 					break;
 				}
 			}
@@ -196,15 +248,16 @@ export class PixiApp {
 					cellWorldPos.y = Math.min(this.arena.height, Math.max(0, cellWorldPos.y));
 					// The following collision should eventually only work on friendly cells // they might still need some distortion
 					// Upon collision enemy cells should either be eaten by the backend or a distortion should happen if neither is large enought ot eat the other
-					//for (const [otherId, otherCell] of Object.entries(this.cells)) {
-					//	if (id === otherId) continue;
-					//	let offset = cellWorldPos.subtract(CoordToPoint(otherCell.pos));
-					//	let dist = offset.magnitude();
-					//	if (dist >= cell.radius + otherCell.radius)
-					//		continue;
-					//	const dir = dist < 1e-6 ? new Point(1, 0) : offset.multiplyScalar(1 / dist);
-					//	cellWorldPos = CoordToPoint(otherCell.pos).add(dir.multiplyScalar(cell.radius + otherCell.radius));
-					//}
+					for (const [otherId, otherCell] of Object.entries(this.cells)) {
+						if (id === otherId) continue;
+						if (otherCell.owner !== cell.owner) continue;
+						let offset = cellWorldPos.subtract(CoordToPoint(otherCell.pos));
+						let dist = offset.magnitude();
+						if (dist >= cell.radius * 0.9 + otherCell.radius * 0.9)
+							continue;
+						const dir = dist < 1e-6 ? new Point(1, 0) : offset.multiplyScalar(1 / dist);
+						cellWorldPos = CoordToPoint(otherCell.pos).add(dir.multiplyScalar(cell.radius * 0.9 + otherCell.radius * 0.9));
+					}
 					cell.pos = PointToCoord(cellWorldPos);
 				}
 			}
