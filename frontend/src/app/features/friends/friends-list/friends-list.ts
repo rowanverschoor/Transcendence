@@ -10,7 +10,7 @@ import { FriendsService } from "../../../core/friends.service";
   templateUrl: "./friends-list.html",
 })
 export class FriendsList {
-  private auth = inject(AuthService);
+  protected auth = inject(AuthService);
   private friends = inject(FriendsService);
 
   // Keyed on the user id: logout or a user switch aborts the load and drops the data.

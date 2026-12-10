@@ -1,4 +1,6 @@
-@if (lists.error()) {
+@if (!auth.isLoggedIn()) {
+<p><a routerLink="/login">Please log in to show friends</a></p>
+} @else if (lists.error()) {
 <p>Couldn't load your friends.</p>
 <button type="button" class="btn btn--ghost" (click)="lists.reload()">Try again</button>
 } @else if (lists.hasValue()) {

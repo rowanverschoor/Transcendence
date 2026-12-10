@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
 import { FriendsPanel } from "./friends-panel";
 
 describe("FriendsPanel", () => {
@@ -8,6 +9,7 @@ describe("FriendsPanel", () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [FriendsPanel],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FriendsPanel);
