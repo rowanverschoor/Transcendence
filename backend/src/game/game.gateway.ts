@@ -119,7 +119,7 @@ export class GameGateway
         }
         return;
       }
-      case "input":
+      case "input": {
         const roomId = getRoomIdfromSocketRooms();
         if (roomId === undefined) {
           console.error(
@@ -132,6 +132,7 @@ export class GameGateway
           throw `Socket ${client.id} assigned to room unknown to room registry`;
         room.processInput(client, msg);
         return;
+      }
       default:
         throw "Unhandled ClientMessage type received";
     }

@@ -7,7 +7,7 @@ import {
   PlayerMeta,
   RoomId,
 } from "@transcendence/shared";
-import { RandomCoord, RandomFromTo, RandomUpTo } from "./utils.js";
+import { RandomCoord, RandomFromTo } from "./utils.js";
 import { clampCoord, moveCell } from "@transcendence/shared/game";
 import type { GameConfig } from "./game.config.js";
 import type {
@@ -103,7 +103,7 @@ export class GameRoom {
       this.cells[id] = { ...cell, pos };
       this.updates.cells[id] = this.cells[id];
     }
-    for (const [_, socket] of Object.entries(this.clients))
+    for (const socket of Object.values(this.clients))
       socket.emit(
         "message",
         JSON.stringify(this.makeUpdate(this.clientIds[socket.id])),
@@ -166,8 +166,8 @@ export class GameRoom {
     delete this.players[pid];
     delete this.PlayerSeqs[pid];
     delete this.mouseTargets[pid];
-    for (const [cid, _] of Object.entries(this.cells))
-      if (this.cells[cid].owner === pid) delete this.cells[cid];
+    for (const [cid, cell] of Object.entries(this.cells))
+      if (cell.owner === pid) delete this.cells[cid];
     // Null entry in update message tells frontend the player has been removed
     this.updates.players[pid] = null;
     for (const [cid, cell] of Object.entries(this.updates.cells))
