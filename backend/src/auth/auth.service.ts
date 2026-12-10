@@ -9,9 +9,10 @@ import { PasswordHasher } from "./password-hasher.js";
 @Injectable()
 export class AuthService implements OnModuleInit {
   /**
-   * A real hash of a random password nobody knows. Login checks against it
-   * when the email is unknown, so that case costs the same scrypt run as a
-   * wrong password, and the response time doesn't show which emails exist.
+   * A real hash of a random password nobody knows, made once at startup in
+   * onModuleInit. Login checks against it when the email is unknown, so that
+   * case costs the same scrypt run as a wrong password, and the response time
+   * doesn't show which emails exist.
    */
   private dummyHash!: string;
 
