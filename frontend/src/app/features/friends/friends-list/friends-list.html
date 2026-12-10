@@ -1,0 +1,29 @@
+@if (lists.error()) {
+<p>Couldn't load your friends.</p>
+<button type="button" class="btn btn--ghost" (click)="lists.reload()">Try again</button>
+} @else if (lists.hasValue()) {
+<h3>Friends</h3>
+<ul>
+	@for (p of lists.value().friends; track p.id) {
+	<li><a [routerLink]="['/profile', p.displayName]">{{ p.displayName }}</a></li>
+	} @empty {
+	<li>No friends yet</li>
+	}
+</ul>
+
+<h3>Requests</h3>
+<ul>
+	@for (p of lists.value().received; track p.id) {
+	<li><a [routerLink]="['/profile', p.displayName]">{{ p.displayName }}</a></li>
+	}
+</ul>
+
+<h3>Sent</h3>
+<ul>
+	@for (p of lists.value().send; track p.id) {
+	<li><a [routerLink]="['/profile', p.displayName]">{{ p.displayName }}</a></li>
+	}
+</ul>
+} @else {
+<p>Loading…</p>
+}
