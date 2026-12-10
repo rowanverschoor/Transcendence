@@ -1,4 +1,5 @@
 import { Coord } from "@transcendence/shared";
+import { Circle } from "./bvh.js";
 
 /** Inclusive integer in [from, to]. Consumers (geometry, hex colors) need ints. */
 export const RandomFromTo = (from: number, to: number): number => {
@@ -30,3 +31,8 @@ export const RandomCoord = (
     y: RandomFromTo(ymin, ymax),
   };
 };
+
+export function circlesOverlap(a: Circle, b: Circle): boolean {
+  const dx = a.x - b.x, dy = a.y - b.y, sum = a.r + b.r;
+  return dx * dx + dy * dy <= sum * sum;
+}
