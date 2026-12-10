@@ -145,6 +145,20 @@ export class PixiApp {
 		cell.fill('#ffffff');
 	}
 
+	private calculateCameraPosition(): Point {
+		let tot = 0;
+		let x = 0;
+		let y = 0;
+		for (const [id, cell] of Object.entries(this.cells)) {
+			if (cell.owner === this.id) {
+				tot++;
+				x += cell.pos.x;
+				y += cell.pos.y;
+			}
+		}
+		return (new Point( x / tot , y / tot ))
+	}
+
 	private constructor() {}
 
 	private startTicking(): void {
@@ -193,16 +207,18 @@ export class PixiApp {
 					cell.pos = PointToCoord(cellWorldPos);
 				}
 			}
+			let camWorldPos = this.calculateCameraPosition();
+			camWorldPos.x - app.screen.width / 2;
 			for (const [id, cell] of Object.entries(this.cells)) {
 				const graph = this.getCellGraphic(id);
-				graph.position.set(cell.pos.x, cell.pos.y);
+				graph.position.set(cell.pos.x - camWorldPos.x + app.screen.width / 2, cell.pos.y - camWorldPos.y + app.screen.height / 2);
 				this.updateCell(graph, cell.radius, id);
 				graph.tint = this.players[cell.owner]?.color ?? '#ffffff';
 			}
 			for (const [id, f] of Object.entries(this.food))
 			{
 				const graph = this.getFoodGraphic(id);
-				graph.position.set(f.pos.x, f.pos.y);
+				graph.position.set((camWorldPos.x - app.screen.width / 2) + (camWorldPos.x - f.pos.x), (camWorldPos.y - app.screen.height / 2) + (camWorldPos.y - f.pos.y));
 				graph.scale.set(f.radius);
 			}
 		});
