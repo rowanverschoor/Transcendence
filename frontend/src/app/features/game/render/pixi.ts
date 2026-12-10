@@ -35,6 +35,57 @@ Put in game console to test:
 	});
 */
 
+/* const game = ng.getComponent(document.querySelector('app-game'));
+	game.app.snapshot({
+	type: 'snapshot', roomId: 'abcdefghij', you: '1', tick: 0,
+	arena: { width: 800, height: 800 },
+	players: {
+		'1': { name: 'You',   color: '#f08409' },
+		'2': { name: 'Enemy', color: '#3b82f6' },
+	},
+	cells: {
+		'1': { owner: '1', pos: { x: 100, y: 100 }, radius: 25 },
+		'2': { owner: '1', pos: { x: 126, y: 100 }, radius: 25 },
+		'3': { owner: '1', pos: { x: 152, y: 100 }, radius: 25 },
+		'4': { owner: '2', pos: { x: 500, y: 500 }, radius: 40 },
+	},
+	food: {
+		f1: { pos: { x: 250, y: 150 }, radius: 5 },
+		f2: { pos: { x: 300, y: 200 }, radius: 5 },
+		f3: { pos: { x: 350, y: 250 }, radius: 5 },
+	},
+	});
+	*/
+
+/* const game = ng.getComponent(document.querySelector('app-game'));
+	game.app.snapshot({
+	type: 'snapshot', roomId: 'abcdefghij', you: '1', tick: 0,
+	arena: { width: 800, height: 800 },
+	players: {
+		'1': { name: 'You',   color: '#f08409' },
+		'2': { name: 'Enemy', color: '#3b82f6' },
+	},
+	cells: {
+		'1': { owner: '1', pos: { x: 100, y: 100 }, radius: 25 },
+		'2': { owner: '2', pos: { x: 500, y: 500 }, radius: 40 },
+		'3': { owner: '1', pos: { x: 126, y: 100 }, radius: 25 },
+		'4': { owner: '1', pos: { x: 152, y: 100 }, radius: 25 },
+		'5': { owner: '1', pos: { x: 178, y: 100 }, radius: 25 },
+		'6': { owner: '1', pos: { x: 204, y: 100 }, radius: 25 },
+		'7': { owner: '1', pos: { x: 126, y: 126 }, radius: 25 },
+		'8': { owner: '1', pos: { x: 152, y: 126 }, radius: 25 },
+		'9': { owner: '1', pos: { x: 178, y: 126 }, radius: 25 },
+		'10': { owner: '1', pos: { x: 204, y: 126 }, radius: 25 },
+		'11': { owner: '1', pos: { x: 270, y: 270 }, radius: 25 },
+	},
+	food: {
+		f1: { pos: { x: 250, y: 150 }, radius: 5 },
+		f2: { pos: { x: 300, y: 200 }, radius: 5 },
+		f3: { pos: { x: 350, y: 250 }, radius: 5 },
+	},
+	});
+	*/
+
 export class PixiApp {
 	private destroyed = false;
 	readonly app = new Application();
