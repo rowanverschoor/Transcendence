@@ -6,7 +6,7 @@
     ".": "./protocol.ts",
     "./protocol": "./protocol.ts",
     "./auth": "./auth.ts",
-    "./profile": "./profile.ts"
+    "./profile": "./profile.ts",
     "./game": "./game.ts"
   },
   "dependencies": {
