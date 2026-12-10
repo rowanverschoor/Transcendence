@@ -8,9 +8,9 @@ interface Node {
   count: number;
 }
 
-const LEAF_SIZE = 4;
-
 export class CircleBVH {
+  constructor(private readonly leafSize: number = 8) {}
+
   private circles: readonly Circle[] = [];
   private nodes: Node[] = [];
   private items = new Int32Array(0);
@@ -59,7 +59,7 @@ export class CircleBVH {
     const node = this.nodes[index];
     node.minX = minX; node.minY = minY; node.maxX = maxX; node.maxY = maxY;
 
-    if (count < LEAF_SIZE) return index;
+    if (count <= 1 || count < this.leafSize) return index;
 
     const useX: boolean = cmaxX - cminX >= cmaxY - cminY;
     const { cx, cy, items } = this;

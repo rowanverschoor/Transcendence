@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RandomFromTo, RandomUpTo } from "./utils.js";
+import { RandomFromTo, RandomUpTo, circlesOverlap } from "./utils.js";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -19,6 +19,32 @@ describe("RandomFromTo", () => {
     expect(RandomFromTo(10, 20)).toBe(10);
     vi.spyOn(Math, "random").mockReturnValueOnce(0.999999);
     expect(RandomFromTo(10, 20)).toBe(20);
+  });
+});
+
+describe("circlesOverlap", () => {
+  it("rejects separated circles", () => {
+    expect(circlesOverlap({ x: 0, y: 0, r: 1 }, { x: 10, y: 0, r: 1 })).toBe(false);
+  });
+
+  it("accepts overlapping circles", () => {
+    expect(circlesOverlap({ x: 0, y: 0, r: 2 }, { x: 3, y: 0, r: 2 })).toBe(true);
+  });
+
+  it("accepts exactly touching circles", () => {
+    expect(circlesOverlap({ x: 0, y: 0, r: 2 }, { x: 5, y: 0, r: 3 })).toBe(true);
+  });
+
+  it("accepts identical concentric circles", () => {
+    expect(circlesOverlap({ x: 1, y: 1, r: 5 }, { x: 1, y: 1, r: 5 })).toBe(true);
+  });
+
+  it("accepts a circle contained inside another", () => {
+    expect(circlesOverlap({ x: 0, y: 0, r: 10 }, { x: 1, y: 0, r: 1 })).toBe(true);
+  });
+
+  it("accepts two zero-radius circles at the same point", () => {
+    expect(circlesOverlap({ x: 0, y: 0, r: 0 }, { x: 0, y: 0, r: 0 })).toBe(true);
   });
 });
 
