@@ -7,7 +7,10 @@ import type { Env } from "../config/env.schema.js";
 export type GameConfig = ArenaConfig & {
   readonly capacity: number;
   readonly foodRadius: number;
+  readonly playerRadius: number;
   readonly nFoodChunks: number;
+  readonly baseSpeed: number;
+  readonly rampDistance: number;
 };
 
 // Injection token: string keys stay stable across the module boundary.
@@ -26,6 +29,9 @@ export const gameConfigProvider: Provider = {
     height: config.getOrThrow("ARENA_HEIGHT"),
     capacity: config.getOrThrow("ROOM_CAPACITY"),
     foodRadius: config.getOrThrow("FOOD_RADIUS"),
+    playerRadius: config.getOrThrow("PLAYER_RADIUS"),
     nFoodChunks: config.getOrThrow("N_FOOD_CHUNKS"),
+    baseSpeed: config.getOrThrow("BASE_SPEED"),
+    rampDistance: config.getOrThrow("RAMP_DISTANCE"),
   }),
 };
