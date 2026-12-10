@@ -1,6 +1,6 @@
 import { Application, Point, Graphics, Container } from 'pixi.js';
 import { CellId, CellState, Coord, GameUpdate, PlayerId, PlayerMeta, FoodId, Food, GameSnapshot, ClientMessage, SequencedFactoryFactory, PlayerInput, ArenaConfig } from "@transcendence/shared/protocol";
-import { moveCell } from "@transcendence/shared/game";
+import { moveCell, clampCoord } from "@transcendence/shared/game";
 import 'pixi.js/math-extras';
 
 function cssColor(name: string): string {
@@ -104,6 +104,9 @@ export class PixiApp {
 
 	private foodLayer = new Container();
 	private cellLayer = new Container();
+	
+	//TEMP temporary border for testing purposes
+	private border = new Graphics();
 
 	private keyDown = (e: KeyboardEvent): void => {
 		if (e.repeat)
@@ -150,7 +153,7 @@ export class PixiApp {
 			resizeTo: host,
 		});
 		host.appendChild(engine.app.canvas);
-		engine.app.stage.addChild(engine.foodLayer, engine.cellLayer);
+		engine.app.stage.addChild(engine.border, engine.foodLayer, engine.cellLayer);
 		engine.startTicking();
 		window.addEventListener('keydown', engine.keyDown);
 		return engine;
@@ -183,7 +186,7 @@ export class PixiApp {
 			const dirY = -Math.cos(angle);
 
 			let hitDist = radius;
-			for (let d = radius * 0.9; d <= radius; d += 1) {
+			for (let d = 0; d <= radius; d += 1) {
 				const pos = new Point(
 					cell.position.x + dirX * d,
 					cell.position.y + dirY * d,
@@ -194,7 +197,7 @@ export class PixiApp {
 					break;
 				}
 				else if (type === "cell") {
-					// console.log(radius - ((radius - d) / 2))
+					if (d < 0.9 * radius) continue;
 					hitDist = Math.min(d + ((radius - d) / 2), radius);
 					hitDist = Math.max(hitDist, 0.9 * radius);
 					break;
@@ -240,13 +243,14 @@ export class PixiApp {
 			{
 				if (cell.owner === this.id)
 				{
-					let cellWorldPos = CoordToPoint(moveCell(
+					let cellWorldPos = CoordToPoint(clampCoord(moveCell(
 						cell.pos, cell.radius, { x: mousePos.x, y: mousePos.y },
 						arena.baseSpeed, arena.rampDistance,
 						time.deltaMS / 1000,
-					));
+					), arena, cell.radius / 2));
+					
 					// The following collision should eventually only work on friendly cells // they might still need some distortion
-					// Upon collision enemy cells should either be eaten by the backend or a distortion should happen if neither is large enought ot eat the other
+					// Upon collision enemy cells should either be eaten bsy the backend or a distortion should happen if neither is large enought ot eat the other
 					for (const [otherId, otherCell] of Object.entries(this.cells)) {
 						if (id === otherId) continue;
 						if (otherCell.owner !== cell.owner) continue;
@@ -305,26 +309,29 @@ export class PixiApp {
 		if (this.destroyed) return;
 
 		for (const id of Object.keys(this.cellGraphics)) {
-		if (!(id in snap.cells)) {
-			this.cellGraphics[id].destroy();
-			delete this.cellGraphics[id];
+			if (!(id in snap.cells)) {
+				this.cellGraphics[id].destroy();
+				delete this.cellGraphics[id];
+			}
+			}
+		for (const id of Object.keys(this.foodGraphics)) {
+			if (!(id in snap.food)) {
+				this.foodGraphics[id].destroy();
+				delete this.foodGraphics[id];
+			}
 		}
-	}
-	for (const id of Object.keys(this.foodGraphics)) {
-		if (!(id in snap.food)) {
-			this.foodGraphics[id].destroy();
-			delete this.foodGraphics[id];
-		}
-	}
 
-		this.id = snap.you;
-		this.arena = snap.arena;
-		this.makeInput = SequencedFactoryFactory(snap.seq, PlayerInput);
-		this.cells = structuredClone(snap.cells);
-		this.players = snap.players;
-		this.food = structuredClone(snap.food);
-		this.arena = snap.arena;
-
+			this.id = snap.you;
+			this.arena = snap.arena;
+			this.makeInput = SequencedFactoryFactory(snap.seq, PlayerInput);
+			this.cells = structuredClone(snap.cells);
+			this.players = snap.players;
+			this.food = structuredClone(snap.food);
+			this.arena = snap.arena;
+			this.border
+				.clear()
+				.rect(0, 0, snap.arena.width, snap.arena.height)
+				.stroke({ width: 4, color: cssColor('border') || '#ffffff', alignment: 1 });
 	}
 
 	destroy(): void {

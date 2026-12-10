@@ -98,7 +98,7 @@ export class GameRoom {
           dt,
         ),
         this.config,
-        cell.radius,
+        cell.radius / 2,
       );
       this.cells[id] = { ...cell, pos };
       this.updates.cells[id] = this.cells[id];
