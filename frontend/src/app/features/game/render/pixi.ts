@@ -16,7 +16,6 @@ export interface InputSink {
 export class PixiApp {
 	private destroyed = false;
 	readonly app = new Application();
-	private arena: ArenaConfig = {width: 0, height: 0};
 	private cells: Record<CellId, CellState> = {};
 	private players: Record<PlayerId, PlayerMeta> = {};
 	private food: Record<FoodId, Food> = {};
@@ -88,6 +87,7 @@ export class PixiApp {
 	}
 
 	private isBlocked(pos: Point, id: CellId): "wall" | "cell" | null {
+		if (this.arena === undefined) return (null);
 		if (pos.x <= 0 || pos.x >= this.arena.width ||
 			pos.y <= 0 || pos.y >= this.arena.height)
 			return ("wall");
