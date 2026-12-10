@@ -7,7 +7,8 @@
     "./protocol": "./protocol.ts",
     "./auth": "./auth.ts",
     "./profile": "./profile.ts",
-    "./friends": "./friends.ts"
+    "./friends": "./friends.ts",
+    "./game": "./game.ts"
   },
   "dependencies": {
     "zod": "^4.6.5"
