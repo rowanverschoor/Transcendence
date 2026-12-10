@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from "@nestjs/common";
+import { ConflictException, Injectable, OnModuleInit, UnauthorizedException } from "@nestjs/common";
 import type { LoginRequest, RegisterRequest, User } from "@transcendence/shared/auth";
 import { randomUUID } from "node:crypto";
 import { DuplicateDisplayNameError, DuplicateEmailError, UsersRepository } from "../users/users.repository.js";
@@ -7,20 +7,22 @@ import { PasswordHasher } from "./password-hasher.js";
 
 /** Registers users and checks their login. The HTTP side lives in AuthController. */
 @Injectable()
-export class AuthService {
+export class AuthService implements OnModuleInit {
   /**
    * A real hash of a random password nobody knows. Login checks against it
    * when the email is unknown, so that case costs the same scrypt run as a
    * wrong password, and the response time doesn't show which emails exist.
    */
-  private readonly dummyHash: Promise<string>;
+  private dummyHash!: string;
 
   constructor(
     private readonly users: UsersRepository,
     private readonly credentials: CredentialsRepository,
     private readonly hasher: PasswordHasher,
-  ) {
-    this.dummyHash = hasher.hash(randomUUID());
+  ) {}
+
+  async onModuleInit(): Promise<void> {
+    this.dummyHash = await this.hasher.hash(randomUUID());
   }
 
   async register(request: RegisterRequest): Promise<User> {
@@ -49,7 +51,7 @@ export class AuthService {
     const storedHash = user ? await this.credentials.findPasswordHash(user.id) : null;
 
     // Always run one scrypt check, even when there is nothing to check against.
-    const matches = await this.hasher.verify(request.password, storedHash ?? (await this.dummyHash));
+    const matches = await this.hasher.verify(request.password, storedHash ?? this.dummyHash);
 
     // Same answer for an unknown email, a wrong password and an account
     // without a password, so the answer doesn't show which emails exist.
