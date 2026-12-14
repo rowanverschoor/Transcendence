@@ -31,6 +31,7 @@ export class PixiApp {
 
 	private foodLayer = new Container();
 	private cellLayer = new Container();
+	private world = new Container();
 	
 	//TEMP temporary border for testing purposes
 	private border = new Graphics();
@@ -80,7 +81,8 @@ export class PixiApp {
 			resizeTo: host,
 		});
 		host.appendChild(engine.app.canvas);
-		engine.app.stage.addChild(engine.border, engine.foodLayer, engine.cellLayer);
+		engine.world.addChild(engine.border, engine.foodLayer, engine.cellLayer);
+		engine.app.stage.addChild(engine.world);
 		engine.startTicking();
 		window.addEventListener('keydown', engine.keyDown);
 		return engine;
@@ -145,7 +147,7 @@ export class PixiApp {
 		cell.fill('#ffffff');
 	}
 
-	private calculateCameraPosition(): Point {
+	private calculateCameraPosition(): Point | null {
 		let tot = 0;
 		let x = 0;
 		let y = 0;
@@ -156,6 +158,7 @@ export class PixiApp {
 				y += cell.pos.y;
 			}
 		}
+		if (tot === 0) return (null);
 		return (new Point( x / tot , y / tot ))
 	}
 
@@ -167,7 +170,8 @@ export class PixiApp {
 			if (this.destroyed) return;
 			const arena = this.arena;
 			if (arena === undefined) return; // no snapshot yet: nothing to draw or send
-			const mousePos = app.renderer.events.pointer.global;
+			const pointer = app.renderer.events.pointer.global;
+			const mousePos = new Point(pointer.x - this.world.x, pointer.y - this.world.y);
 
 			this.sinceLastSend += time.deltaMS;
 			// TEMP?: In the PR19 draft ClientMessage takes cells changed instead of mousepos, adjustments have been made for the next PR
@@ -208,17 +212,18 @@ export class PixiApp {
 				}
 			}
 			let camWorldPos = this.calculateCameraPosition();
-			camWorldPos.x - app.screen.width / 2;
+			if (camWorldPos)
+					this.world.position.set(app.screen.width / 2 - camWorldPos.x, app.screen.height / 2 - camWorldPos.y)
 			for (const [id, cell] of Object.entries(this.cells)) {
 				const graph = this.getCellGraphic(id);
-				graph.position.set(cell.pos.x - camWorldPos.x + app.screen.width / 2, cell.pos.y - camWorldPos.y + app.screen.height / 2);
+				graph.position.set(cell.pos.x, cell.pos.y);
 				this.updateCell(graph, cell.radius, id);
 				graph.tint = this.players[cell.owner]?.color ?? '#ffffff';
 			}
 			for (const [id, f] of Object.entries(this.food))
 			{
 				const graph = this.getFoodGraphic(id);
-				graph.position.set((camWorldPos.x - app.screen.width / 2) + (camWorldPos.x - f.pos.x), (camWorldPos.y - app.screen.height / 2) + (camWorldPos.y - f.pos.y));
+				graph.position.set(f.pos.x, f.pos.y);
 				graph.scale.set(f.radius);
 			}
 		});
