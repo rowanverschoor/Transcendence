@@ -139,3 +139,17 @@ body {
   font-size: 0.85rem;
   margin: 0.25rem 0 0;
 }
+
+// Online status: red by default, green with --online.
+.dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  background: var(--color-offline, #c0392b);
+
+  &--online {
+    background: var(--color-online, #2ecc71);
+  }
+}

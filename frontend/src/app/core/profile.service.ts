@@ -3,7 +3,7 @@ import type { PrivateProfile, PublicProfile } from "@transcendence/shared/profil
 import { ApiError } from "./api-error";
 import { AuthService } from "./auth.service";
 
-export const FAKE_LATENCY_MS = 5000;
+export const FAKE_LATENCY_MS = 1000;
 export const DEFAULT_AVATAR_URL = "/default-avatar.svg";
 
 // Fake users, keyed by lowercase name (names are unique ignoring case, docs/auth.md).

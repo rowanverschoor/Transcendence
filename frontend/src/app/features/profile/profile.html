@@ -15,6 +15,7 @@
       <img class="profile-avatar" [src]="publicProfile.value().avatarUrl" alt="" width="96" height="96">
       <h1>{{ publicProfile.value().displayName }}</h1>
       <p>id: {{ publicProfile.value().id }}</p>
+      <span class="dot" [class.dot--online]="publicProfile.value().online"></span>
     </section>
   } @else {
     <section class="profile-card"><p>Loading…</p></section>
