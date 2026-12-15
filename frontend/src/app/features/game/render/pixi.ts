@@ -79,6 +79,7 @@ export class PixiApp {
 		await engine.app.init({
 			background: cssColor('game'),
 			resizeTo: host,
+			antialias: true,
 		});
 		host.appendChild(engine.app.canvas);
 		engine.world.addChild(engine.border, engine.foodLayer, engine.cellLayer);
@@ -101,6 +102,21 @@ export class PixiApp {
 				return ("cell");
 		}
 		return (null);
+	}
+
+	private touchesSomething(cell: CellState, id: CellId): boolean {
+		const a = this.arena;
+		if (!a) return false;
+		const { x, y } = cell.pos;
+		const r = cell.radius;
+		if (x - r <= 0 || y - r <= 0 || x + r >= a.width || y + r >= a.height)
+			return true;
+		for (const [otherId, other] of Object.entries(this.cells)) {
+			if (otherId === id) continue;
+			if (Math.hypot(x - other.pos.x, y - other.pos.y) < r + other.radius)
+				return true;
+		}
+		return false;
 	}
 
 	private updateCell(cell: Graphics, radius: number, id: CellId) {
@@ -217,7 +233,12 @@ export class PixiApp {
 			for (const [id, cell] of Object.entries(this.cells)) {
 				const graph = this.getCellGraphic(id);
 				graph.position.set(cell.pos.x, cell.pos.y);
-				this.updateCell(graph, cell.radius, id);
+				if (this.touchesSomething(cell, id)) {
+					this.updateCell(graph, cell.radius, id);
+				}
+				else {
+					graph.clear().circle(0, 0, cell.radius).fill('#ffffff');
+				}
 				graph.tint = this.players[cell.owner]?.color ?? '#ffffff';
 			}
 			for (const [id, f] of Object.entries(this.food))
