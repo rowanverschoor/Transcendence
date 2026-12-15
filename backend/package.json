@@ -6,6 +6,8 @@
     "watch": "SWC_NODE_PROJECT=tsconfig.json node --watch --import @swc-node/register/esm-register src/main.ts",
     "check": "tsc --noEmit",
     "test": "vitest run",
+    "bench": "vitest bench",
+    "bench:prof": "BVH_CPU_PROF=1 vitest bench",
     "coverage": "vitest run --coverage",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

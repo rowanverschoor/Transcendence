@@ -4,3 +4,4 @@ mise.local.toml
 .angular/
 .env
 coverage/
+bench-prof/
