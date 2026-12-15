@@ -1,8 +1,22 @@
-h3 {
+p,
+h3,
+li a {
   font-family: var(--font-display);
   font-weight: 600;
   line-height: 1.15;
+}
+
+h3 {
   margin: 0 0 0.5rem;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 ul {
@@ -13,13 +27,17 @@ ul {
 
 li {
   padding: 0.25rem 0;
+}
 
-  a {
-    text-decoration: none;
-    color: inherit;
+.dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  background: var(--color-offline, #c0392b);
 
-    &:hover {
-      text-decoration: underline;
-    }
+  &--online {
+    background: var(--color-online, #2ecc71);
   }
 }

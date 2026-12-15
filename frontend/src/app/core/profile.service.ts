@@ -9,9 +9,11 @@ export const DEFAULT_AVATAR_URL = "/default-avatar.svg";
 // Fake users, keyed by lowercase name (names are unique ignoring case, docs/auth.md).
 // Any other name is a 404, like the real server would answer.
 export const FAKE_USERS: Record<string, PublicProfile> = {
-	"stubuser": { id: "00000000-0000-4000-8000-000000000000", displayName: "StubUser", avatarUrl: DEFAULT_AVATAR_URL },
-	"demoplayer": { id: "11111111-1111-4111-8111-111111111111", displayName: "DemoPlayer", avatarUrl: DEFAULT_AVATAR_URL },
-	"alice": { id: "22222222-2222-4222-8222-222222222222", displayName: "Alice", avatarUrl: DEFAULT_AVATAR_URL },
+	"stubuser": { id: "00000000-0000-4000-8000-000000000000", displayName: "StubUser", online: true, avatarUrl: DEFAULT_AVATAR_URL },
+	"demoplayer": { id: "11111111-1111-4111-8111-111111111111", displayName: "DemoPlayer", online: true, avatarUrl: DEFAULT_AVATAR_URL },
+	"offlinegoober": { id: "33333333-3333-4333-8333-333333333333", displayName: "OfflineGoober", online: false, avatarUrl: DEFAULT_AVATAR_URL },
+	"sleepybob": { id: "44444444-4444-4444-8444-444444444444", displayName: "SleepyBob", online: false, avatarUrl: DEFAULT_AVATAR_URL },
+	"alice": { id: "22222222-2222-4222-8222-222222222222", displayName: "Alice", online: true, avatarUrl: DEFAULT_AVATAR_URL },
 };
 
 // Fake network delay. A real fetch gets { signal } and cancels itself instead.
@@ -41,6 +43,6 @@ export class ProfileService {
 		const me = this.auth.currentUser();
 		if (!me)
 			throw new ApiError(401, "Not logged in");
-		return { id: me.id, displayName: me.displayName, avatarUrl: DEFAULT_AVATAR_URL, email: me.email };
+		return { id: me.id, displayName: me.displayName, online: true, avatarUrl: DEFAULT_AVATAR_URL, email: me.email };
 	}
 }

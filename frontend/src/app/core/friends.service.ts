@@ -14,6 +14,8 @@ export class FriendsService {
 	private states = new Map<string, FriendStatus>([
 		[FAKE_USERS["demoplayer"].id, "friends"],
 		[FAKE_USERS["alice"].id, "received"],
+		[FAKE_USERS["offlinegoober"].id, "friends"],
+		[FAKE_USERS["sleepybob"].id, "send"],
 	]);
 
 	// GET /friends. Owner only.

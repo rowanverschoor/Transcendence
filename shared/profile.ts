@@ -12,6 +12,7 @@ import { DisplayName, Email, UserId } from "@transcendence/shared/auth";
 export const PublicProfile = z.object({
   id: UserId,
   displayName: DisplayName,
+  online: z.boolean(),
   /** The server fills in a default avatar URL when none is uploaded. */
   avatarUrl: z.string(),
 });
