@@ -116,8 +116,15 @@ body {
     svg {
       width: 1em;
       height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
   }
+  // Round outlined icon buttons: no need to add --ghost/--icon in the markup.
+  &--accept, &--decline { @extend .btn--ghost; @extend .btn--icon; }
   &--accept { color: var(--success); &:hover { border-color: var(--success); } }
   &--decline { color: var(--error); &:hover { border-color: var(--error); } }
 }

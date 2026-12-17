@@ -1,40 +1,78 @@
+<ng-template #check><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" /></svg></ng-template>
+<ng-template #cross><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></ng-template>
+
 @if (!auth.isLoggedIn()) {
-<p><a routerLink="/login">Please log in to show friends</a></p>
+  <p><a routerLink="/login">Please log in to show friends</a></p>
 } @else if (lists.error()) {
-<p>Couldn't load your friends.</p>
-<button type="button" class="btn btn--ghost" (click)="lists.reload()">Try again</button>
+  <p>Couldn't load your friends.</p>
+  <button type="button" class="btn btn--ghost" (click)="lists.reload()">Try again</button>
 } @else if (lists.hasValue()) {
-<h3>Friends</h3>
-<ul>
-	@for (p of lists.value().friends; track p.id) {
-	<li>
-		<span class="status-dot" [class.status-dot--online]="p.online"></span>
-		<a [routerLink]="['/profile', p.displayName]">{{ p.displayName }}</a>
-	</li>
-	} @empty {
-	<li>No friends yet</li>
-	}
-</ul>
+  @if (actionError(); as e) {
+    <p>{{ e }}</p>
+  }
+  <h3>Friends</h3>
+  <ul>
+    @for (p of lists.value().friends; track p.id) {
+      <li>
+        <span class="status-dot" [class.status-dot--online]="p.online"></span>
+        <a [routerLink]="['/profile', p.displayName]">{{ p.displayName }}</a>
+        <button
+          type="button"
+          class="btn btn--decline"
+          aria-label="Unfriend {{ p.displayName }}"
+          [disabled]="busy() === p.id"
+          (click)="act(p, 'unfriend')">
+          <ng-container *ngTemplateOutlet="cross" />
+        </button>
+      </li>
+    } @empty {
+      <li>No friends yet</li>
+    }
+  </ul>
 
-<h3>Requests</h3>
-<ul>
-	@for (p of lists.value().received; track p.id) {
-	<li>
-		<span class="status-dot" [class.status-dot--online]="p.online"></span>
-		<a [routerLink]="['/profile', p.displayName]">{{ p.displayName }}</a>
-	</li>
-	}
-</ul>
+  <h3>Requests</h3>
+  <ul>
+    @for (p of lists.value().received; track p.id) {
+      <li>
+        <span class="status-dot" [class.status-dot--online]="p.online"></span>
+        <a [routerLink]="['/profile', p.displayName]">{{ p.displayName }}</a>
+        <button
+          type="button"
+          class="btn btn--accept"
+          aria-label="Accept {{ p.displayName }}"
+          [disabled]="busy() === p.id"
+          (click)="act(p, 'accept')">
+          <ng-container *ngTemplateOutlet="check" />
+        </button>
+        <button
+          type="button"
+          class="btn btn--decline"
+          aria-label="Decline {{ p.displayName }}"
+          [disabled]="busy() === p.id"
+          (click)="act(p, 'decline')">
+          <ng-container *ngTemplateOutlet="cross" />
+        </button>
+      </li>
+    }
+  </ul>
 
-<h3>Sent</h3>
-<ul>
-	@for (p of lists.value().send; track p.id) {
-	<li>
-		<span class="status-dot" [class.status-dot--online]="p.online"></span>
-		<a [routerLink]="['/profile', p.displayName]">{{ p.displayName }}</a>
-	</li>
-	}
-</ul>
+  <h3>Sent</h3>
+  <ul>
+    @for (p of lists.value().send; track p.id) {
+      <li>
+        <span class="status-dot" [class.status-dot--online]="p.online"></span>
+        <a [routerLink]="['/profile', p.displayName]">{{ p.displayName }}</a>
+        <button
+          type="button"
+          class="btn btn--decline"
+          aria-label="Cancel request to {{ p.displayName }}"
+          [disabled]="busy() === p.id"
+          (click)="act(p, 'cancel')">
+          <ng-container *ngTemplateOutlet="cross" />
+        </button>
+      </li>
+    }
+  </ul>
 } @else {
-<p>Loading…</p>
+  <p>Loading…</p>
 }
