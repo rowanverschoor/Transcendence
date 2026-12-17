@@ -101,6 +101,21 @@ export class PixiApp {
 		return (null);
 	}
 
+	private touchesSomething(cell: CellState, id: CellId): boolean {
+		const a = this.arena;
+		if (!a) return false;
+		const { x, y } = cell.pos;
+		const r = cell.radius;
+		if (x - r <= 0 || y - r <= 0 || x + r >= a.width || y + r >= a.height)
+			return true;
+		for (const [otherId, other] of Object.entries(this.cells)) {
+			if (otherId === id) continue;
+			if (Math.hypot(x - other.pos.x, y - other.pos.y) < r + other.radius)
+				return true;
+		}
+		return false;
+	}
+
 	private updateCell(cell: Graphics, radius: number, id: CellId) {
 		const segments = 36;
 		let points : Point[] = [];
@@ -113,6 +128,10 @@ export class PixiApp {
 			const dirY = -Math.cos(angle);
 
 			let hitDist = radius;
+			let type = this.isBlocked(new Point(cell.position.x + dirX * radius, cell.position.y + dirY * radius), id)
+			if (type !== null) {
+				 
+			}
 			for (let d = 0; d <= radius; d += 1) {
 				const pos = new Point(
 					cell.position.x + dirX * d,
@@ -179,7 +198,7 @@ export class PixiApp {
 					), arena, cell.radius / 2));
 					
 					// The following collision should eventually only work on friendly cells // they might still need some distortion
-					// Upon collision enemy cells should either be eaten bsy the backend or a distortion should happen if neither is large enought ot eat the other
+					// Upon collision enemy cells should either be eaten by the backend or a distortion should happen if neither is large enought ot eat the other
 					for (const [otherId, otherCell] of Object.entries(this.cells)) {
 						if (id === otherId) continue;
 						if (otherCell.owner !== cell.owner) continue;
@@ -196,7 +215,12 @@ export class PixiApp {
 			for (const [id, cell] of Object.entries(this.cells)) {
 				const graph = this.getCellGraphic(id);
 				graph.position.set(cell.pos.x, cell.pos.y);
-				this.updateCell(graph, cell.radius, id);
+				if (this.touchesSomething(cell, id)) {
+					this.updateCell(graph, cell.radius, id);
+				}
+				else {
+					graph.clear().circle(0, 0, cell.radius).fill('#ffffff');
+				}
 				graph.tint = this.players[cell.owner]?.color ?? '#ffffff';
 			}
 			for (const [id, f] of Object.entries(this.food))
