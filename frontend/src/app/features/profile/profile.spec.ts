@@ -54,7 +54,7 @@ describe("Profile", () => {
     auth.currentUser.set(ME);
     await open(ME.displayName);
     expect(text()).toContain(ME.displayName);
-    expect(text()).toContain("Only you can see this");
+    expect(text()).toContain("User Information");
     expect(text()).toContain(ME.email);
   });
 
@@ -62,14 +62,14 @@ describe("Profile", () => {
     auth.currentUser.set(ME);
     await open(OTHER_NAME);
     expect(text()).toContain(OTHER_NAME);
-    expect(text()).not.toContain("Only you can see this");
+    expect(text()).not.toContain("User Information");
     expect(text()).not.toContain(ME.email);
   });
 
   it("does not show the private section when logged out", async () => {
     await open(ME.displayName);
     expect(text()).toContain(ME.displayName);
-    expect(text()).not.toContain("Only you can see this");
+    expect(text()).not.toContain("User Information");
   });
 
   it("shows \"Profile not found\" for an unknown name", async () => {

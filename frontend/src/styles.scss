@@ -13,6 +13,8 @@ $palette: (
   "game": #362b42,
   "success": #b5d98f,
   "error": #e86f5f,
+  "online": #2ecc71,
+  "offline": #c0392b,
 );
 
 // find a way to change between palettes in user settings
@@ -101,6 +103,23 @@ body {
       object-fit: cover;
     }
   }
+  // Small circular button holding one inline <svg> (stroke="currentColor").
+  // Always give it an aria-label. Combine with --ghost for the outline.
+  &--icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    font-size: 1rem;
+
+    svg {
+      width: 1em;
+      height: 1em;
+    }
+  }
+  &--accept { color: var(--success); &:hover { border-color: var(--success); } }
+  &--decline { color: var(--error); &:hover { border-color: var(--error); } }
 }
 
 .field {
@@ -141,15 +160,15 @@ body {
 }
 
 // Online status: red by default, green with --online.
-.dot {
+.status-dot {
   display: inline-block;
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
   margin-right: 0.4rem;
-  background: var(--color-offline, #c0392b);
+  background: var(--offline);
 
   &--online {
-    background: var(--color-online, #2ecc71);
+    background: var(--online);
   }
 }

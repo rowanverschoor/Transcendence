@@ -15,7 +15,7 @@
       <img class="profile-avatar" [src]="publicProfile.value().avatarUrl" alt="" width="96" height="96">
       <h1>{{ publicProfile.value().displayName }}</h1>
       <p>id: {{ publicProfile.value().id }}</p>
-      <span class="dot" [class.dot--online]="publicProfile.value().online"></span>
+      <span class="status-dot" [class.status-dot--online]="publicProfile.value().online"></span>
     </section>
   } @else {
     <section class="profile-card"><p>Loading…</p></section>
@@ -24,7 +24,7 @@
   <!-- Private: only on your own page -->
   @if (isOwnProfile()) {
     <section class="profile-card">
-      <h2>Only you can see this</h2>
+      <h2>User Information</h2>
       @if (privateProfile.error()) {
         <p>Couldn't load your private details.</p>
         <button class="btn btn--ghost" (click)="privateProfile.reload()">Try again</button>
