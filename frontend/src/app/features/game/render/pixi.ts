@@ -86,17 +86,18 @@ export class PixiApp {
 		return engine;
 	}
 
-	private isBlocked(pos: Point, id: CellId): "wall" | "cell" | null {
+	private isBlocked(pos: Point, id: CellId): Point | number | null {
 		if (this.arena === undefined) return (null);
 		if (pos.x <= 0 || pos.x >= this.arena.width ||
 			pos.y <= 0 || pos.y >= this.arena.height)
-			return ("wall");
+			return (new Point(Math.max(0, Math.min(this.arena.width, pos.x)), Math.max(0, Math.min(this.arena.height, pos.y))));
 
 		for (const [otherId, otherCell] of Object.entries(this.cells)) {
 			if (id === otherId) continue;
 			let offset = pos.subtract(CoordToPoint(otherCell.pos));
-			if (offset.magnitude() < otherCell.radius)
-				return ("cell");
+			const dist = offset.magnitude();
+			if (dist < otherCell.radius)
+				return (otherCell.radius - dist);
 		}
 		return (null);
 	}
@@ -117,8 +118,23 @@ export class PixiApp {
 	}
 
 	private updateCell(cell: Graphics, radius: number, id: CellId) {
+		const a = this.arena;
+		if (!a) return;
+
 		const segments = 36;
 		let points : Point[] = [];
+		const px = cell.position.x, py = cell.position.y;
+
+		// once per cell: only cells that can touch this one
+		const near: CellState[] = [];
+		for (const otherId in this.cells) {
+			if (otherId === id) continue;
+			const o = this.cells[otherId];
+			const dx = o.pos.x - px, dy = o.pos.y - py;
+			const reach = radius + o.radius;
+			if (dx * dx + dy * dy < reach * reach) near.push(o);
+		}
+		const nearWall = px < radius || py < radius || a.width - px < radius || a.height - py < radius;
 
 		cell.clear();
 
@@ -126,28 +142,24 @@ export class PixiApp {
 			const angle = (i / segments) * 2 * Math.PI;
 			const dirX = Math.sin(angle);
 			const dirY = -Math.cos(angle);
-
 			let hitDist = radius;
-			let type = this.isBlocked(new Point(cell.position.x + dirX * radius, cell.position.y + dirY * radius), id)
-			if (type !== null) {
-				 
+
+			if (nearWall) {
+			const tx = dirX > 0 ? (a.width - px) / dirX : dirX < 0 ? -px / dirX : Infinity;
+			const ty = dirY > 0 ? (a.height - py) / dirY : dirY < 0 ? -py / dirY : Infinity;
+			hitDist = Math.min(hitDist, tx, ty);
 			}
-			for (let d = 0; d <= radius; d += 1) {
-				const pos = new Point(
-					cell.position.x + dirX * d,
-					cell.position.y + dirY * d,
-				);
-				let type = this.isBlocked(pos, id);
-				if (type === "wall") {
-					hitDist = Math.min(d, radius);
-					break;
-				}
-				else if (type === "cell") {
-					if (d < 0.9 * radius) continue;
-					hitDist = Math.min(d + ((radius - d) / 2), radius);
-					hitDist = Math.max(hitDist, 0.9 * radius);
-					break;
-				}
+
+			for (const other of near) {
+				const cx = other.pos.x - px, cy = other.pos.y - py;
+				const b = dirX * cx + dirY * cy;
+				const disc = b * b - (cx * cx + cy * cy - other.radius * other.radius);
+				if (disc <= 0) continue;
+				const s = Math.sqrt(disc);
+				const t0 = b - s, t1 = b + s;
+				if (t1 < 0.9 * radius || t0 > radius) continue;
+				const d = Math.max(t0, 0.8 * radius);
+				hitDist = Math.min(hitDist, Math.max(d + (radius - d) / 2, 0.8 * radius));
 			}
 			points.push(new Point(dirX * hitDist, dirY * hitDist));
 		}
@@ -197,8 +209,6 @@ export class PixiApp {
 						time.deltaMS / 1000,
 					), arena, cell.radius / 2));
 					
-					// The following collision should eventually only work on friendly cells // they might still need some distortion
-					// Upon collision enemy cells should either be eaten by the backend or a distortion should happen if neither is large enought ot eat the other
 					for (const [otherId, otherCell] of Object.entries(this.cells)) {
 						if (id === otherId) continue;
 						if (otherCell.owner !== cell.owner) continue;
